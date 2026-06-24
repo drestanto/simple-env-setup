@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dev Environment Guide — Panduan untuk Pemula</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ───────────────────────────────────────── */
+    :root {
+      --bg:          #0d1117;
+      --surface:     #161b22;
+      --surface-2:   #21262d;
+      --border:      #30363d;
+      --green:       #3fb950;
+      --green-dim:   #1f6132;
+      --blue:        #58a6ff;
+      --orange:      #d29922;
+      --red:         #f85149;
+      --purple:      #bc8cff;
+      --text:        #e6edf3;
+      --text-muted:  #8b949e;
+      --text-dim:    #484f58;
+      --sidebar-w:   260px;
+      --sans:        'Inter', system-ui, sans-serif;
+      --display:     'Space Grotesk', sans-serif;
+      --mono:        'JetBrains Mono', 'Fira Code', monospace;
+      --radius:      8px;
+      --radius-sm:   5px;
+    }
+
+    /* ── RESET ────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    p { margin-bottom: 1rem; }
+    ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+    li { margin-bottom: .25rem; }
+    strong { color: var(--text); font-weight: 600; }
+    em { color: var(--text-muted); font-style: italic; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* ── LAYOUT ───────────────────────────────────────── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .sidebar-brand {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-brand .brand-title {
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    .sidebar-brand .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav { padding: 12px 0 24px; flex: 1; }
+    .nav-group { margin-bottom: 4px; }
+    .nav-group-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      padding: 10px 18px 4px;
+    }
+    .nav-link {
+      display: block;
+      padding: 5px 18px 5px 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .nav-link:hover { color: var(--text); text-decoration: none; background: var(--surface-2); }
+    .nav-link.active { color: var(--green); border-left-color: var(--green); background: rgba(63,185,80,.08); }
+    .nav-link.section { padding-left: 18px; font-weight: 600; font-size: 13px; }
+    .nav-link.sub { padding-left: 30px; font-size: 12.5px; }
+
+    /* Main */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      max-width: 820px;
+      padding: 48px 48px 80px;
+    }
+
+    /* Topbar (mobile) */
+    .topbar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      padding: 0 16px;
+      z-index: 200;
+      gap: 12px;
+    }
+    .topbar-title { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--green); }
+    .menu-btn {
+      background: none; border: 1px solid var(--border); color: var(--text-muted);
+      border-radius: var(--radius-sm); padding: 6px 9px; cursor: pointer; font-size: 14px; line-height: 1;
+    }
+    .menu-btn:hover { color: var(--text); border-color: var(--text-muted); }
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.6); z-index: 90;
+    }
+    .overlay.open { display: block; }
+
+    /* ── HEADINGS ─────────────────────────────────────── */
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-family: var(--display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2.8rem 0 1rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-family: var(--display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 1.8rem 0 .6rem;
+    }
+    h4 {
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin: 1.4rem 0 .5rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(63,185,80,.1);
+      border: 1px solid rgba(63,185,80,.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--green);
+      margin-bottom: 16px;
+    }
+    .hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+    .hero p { color: var(--text-muted); font-size: 15px; max-width: 600px; }
+
+    /* ── CALLOUTS ─────────────────────────────────────── */
+    .callout {
+      display: flex; gap: 12px;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 1.2rem 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .callout-body { flex: 1; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-tip    { background: rgba(88,166,255,.08); border: 1px solid rgba(88,166,255,.2); }
+    .callout-warn   { background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.25); }
+    .callout-danger { background: rgba(248,81,73,.08);  border: 1px solid rgba(248,81,73,.25); }
+    .callout-green  { background: rgba(63,185,80,.08);  border: 1px solid rgba(63,185,80,.25); }
+
+    /* ── TABLES ───────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin: 1.2rem 0; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead { background: var(--surface-2); }
+    th { text-align: left; padding: 10px 14px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
+    td { padding: 9px 14px; border-top: 1px solid var(--border); vertical-align: top; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+    .check   { color: var(--green); font-weight: 700; }
+    .warn    { color: var(--orange); font-weight: 700; }
+    code.inline {
+      font-family: var(--mono);
+      font-size: .82em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--purple);
+    }
+
+    /* ── CODE BLOCKS ──────────────────────────────────── */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 1.2rem 0;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .code-lang {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: lowercase;
+    }
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: color .15s, border-color .15s;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--text-muted); }
+    .copy-btn.copied { color: var(--green); border-color: var(--green-dim); }
+    .code-block pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .code-block pre .cm  { color: var(--text-dim); } /* comment */
+    .code-block pre .kw  { color: var(--blue); }     /* keyword */
+
+    /* ── TERMINAL WINDOW ──────────────────────────────── */
+    .term-window {
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 1.2rem 0;
+      overflow: hidden;
+    }
+    .term-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .term-title {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-right: 52px; /* compensate for dots width to visually center */
+    }
+    .term-body {
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #adbac7;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .term-body .p  { color: var(--green); user-select: none; } /* prompt $ */
+    .term-body .c  { color: #e6edf3; }                         /* command text */
+    .term-body .o  { color: #768390; }                         /* output */
+    .term-body .s  { color: var(--green); }                    /* success */
+    .term-body .e  { color: var(--red); }                      /* error */
+    .term-body .i  { color: var(--text-dim); font-style: italic; } /* info */
+
+    /* ── ANALOGY BOX ──────────────────────────────────── */
+    .analogy {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 1.2rem 0;
+      font-size: 14px;
+    }
+    .analogy-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--purple);
+      margin-bottom: 6px;
+    }
+    .analogy ul { margin-bottom: 0; }
+
+    /* ── ALUR DIAGRAM ─────────────────────────────────── */
+    .flow {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      margin: 1.2rem 0;
+      overflow-x: auto;
+    }
+    .flow .step { color: var(--green); font-weight: 500; }
+    .flow .arrow { color: var(--text-dim); }
+
+    /* ── SECTION ANCHOR ───────────────────────────────── */
+    .section { margin-bottom: 4rem; }
+
+    /* ── FOOTER ───────────────────────────────────────── */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      margin-top: 4rem;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ── RESPONSIVE ───────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { display: flex; }
+      .main { margin-left: 0; padding: 80px 20px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MOBILE TOPBAR -->
+<div class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+  <span class="topbar-title">Dev Environment Guide</span>
+</div>
+<div class="overlay" id="overlay"></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-title">Dev Guide</div>
+      <div class="brand-sub">Panduan Setup untuk Pemula</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <a href="#bagian-0" class="nav-link section">0 · Gambaran Besar</a>
+      </div>
+      <div class="nav-group">
+        <a href="#bagian-1" class="nav-link section">1 · Terminal, WSL, VS Code</a>
+        <a href="#s1-1" class="nav-link sub">1.1 Apa Itu Terminal</a>
+        <a href="#s1-2" class="nav-link sub">1.2 WSL</a>
+        <a href="#s1-3" class="nav-link sub">1.3 VS Code</a>
+      </div>
+      <div class="nav-group">
+        <a href="#bagian-2" class="nav-link section">2 · Git dan GitHub</a>
+        <a href="#s2-1" class="nav-link sub">2.1 Git vs GitHub</a>
+        <a href="#s2-2" class="nav-link sub">2.2 Command Git</a>
+        <a href="#s2-3" class="nav-link sub">2.3 Autentikasi</a>
+        <a href="#s2-4" class="nav-link sub">2.4 Clone vs Pull</a>
+        <a href="#s2-5" class="nav-link sub">2.5 Branching</a>
+      </div>
+      <div class="nav-group">
+        <a href="#bagian-3" class="nav-link section">3 · Database Setup</a>
+        <a href="#s3-wsl" class="nav-link sub">MySQL di WSL</a>
+        <a href="#s3-win" class="nav-link sub">MySQL di Windows</a>
+        <a href="#s3-pg" class="nav-link sub">PostgreSQL di Windows</a>
+      </div>
+      <div class="nav-group">
+        <a href="#bonus" class="nav-link section">Bonus · AI Troubleshoot</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-badge">Panduan untuk Pemula</div>
+      <h1>Dev Environment Guide</h1>
+      <p>Panduan setup dari nol — terminal, Git, sampai database. Dibuat santai, langsung ke praktiknya.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- BAGIAN 0                                          -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="bagian-0">
+      <div class="section-eyebrow">Bagian 0</div>
+      <h2>Gambaran Besar: Alur Setup</h2>
+
+      <p>Sebelum nyemplung ke detail, penting buat ngerti gambaran besarnya dulu. Apa aja yang perlu disiapkan sebelum bisa mulai nulis kode?</p>
+
+      <div class="flow">
+<span class="step">[1]</span> Pilih OS / Platform kerja
+ <span class="arrow">↓</span>
+<span class="step">[2]</span> Install tools dasar (terminal, code editor)
+ <span class="arrow">↓</span>
+<span class="step">[3]</span> Setup version control (Git + GitHub)
+ <span class="arrow">↓</span>
+<span class="step">[4]</span> Install runtime / bahasa pemrograman (Node.js, Python, dll.)
+ <span class="arrow">↓</span>
+<span class="step">[5]</span> Install database (kalau proyeknya butuh)
+ <span class="arrow">↓</span>
+<span class="step">[6]</span> Clone / buat repo proyek
+ <span class="arrow">↓</span>
+<span class="step">[7]</span> Install dependencies proyek
+ <span class="arrow">↓</span>
+<span class="step">[8]</span> Jalankan proyek secara lokal</div>
+
+      <h3>Mana yang Wajib, Mana yang Opsional?</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Langkah</th><th>Status</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            <tr><td>Pilih OS/platform</td><td><span class="check">✅ Wajib</span></td><td>Windows, Mac, atau Linux</td></tr>
+            <tr><td>Install terminal</td><td><span class="check">✅ Wajib</span></td><td>Sudah ada bawaan OS</td></tr>
+            <tr><td>Install VS Code</td><td><span class="check">✅ Sangat direkomendasikan</span></td><td>Bisa pakai editor lain, tapi VS Code paling umum</td></tr>
+            <tr><td>Setup Git</td><td><span class="check">✅ Wajib</span></td><td>Kamu <em>pasti</em> butuh ini</td></tr>
+            <tr><td>Buat akun GitHub</td><td><span class="check">✅ Wajib (untuk kolaborasi)</span></td><td>Atau GitLab/Bitbucket</td></tr>
+            <tr><td>Install WSL (Windows)</td><td><span class="warn">⚠️ Opsional tapi direkomendasikan</span></td><td>Berguna banget untuk development di Windows</td></tr>
+            <tr><td>Install database</td><td><span class="warn">⚠️ Opsional</span></td><td>Hanya jika proyeknya pakai database</td></tr>
+            <tr><td>Install runtime bahasa</td><td><span class="check">✅ Wajib</span></td><td>Sesuai bahasa yang dipakai (Node, Python, dll.)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="analogy">
+        <div class="analogy-label">Analogi — Dapur</div>
+        <ul>
+          <li><strong>OS</strong> = dapur itu sendiri</li>
+          <li><strong>Terminal</strong> = kompor</li>
+          <li><strong>VS Code</strong> = meja kerja</li>
+          <li><strong>Git</strong> = buku catatan resep (bisa balik ke versi sebelumnya)</li>
+          <li><strong>GitHub</strong> = lemari resep di cloud (bisa diakses dari mana saja)</li>
+          <li><strong>Database</strong> = kulkas (tempat nyimpen data)</li>
+          <li><strong>Runtime/bahasa</strong> = bahan-bahan masak</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- BAGIAN 1                                          -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="bagian-1">
+      <div class="section-eyebrow">Bagian 1</div>
+      <h2>Terminal, WSL, dan VS Code</h2>
+
+      <!-- 1.1 -->
+      <h3 id="s1-1">1.1 Apa Itu Terminal dan Command?</h3>
+
+      <p>Terminal adalah program yang memungkinkan kamu "ngobrol" langsung sama komputer lewat teks. Kamu ketik perintah → komputer jalankan → hasilnya muncul di layar.</p>
+
+      <h4>Anatomi Sebuah Command</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">contoh command</span></div>
+        <pre>git clone https://github.com/user/repo.git
+ ↑         ↑       ↑
+nama-app  sub-cmd  argumen (target)</pre>
+      </div>
+
+      <ul>
+        <li><code class="inline">git</code> → nama aplikasinya yang dipanggil</li>
+        <li><code class="inline">clone</code> → instruksi spesifik buat git</li>
+        <li><code class="inline">https://...</code> → bahan/input yang dikasih ke perintah itu</li>
+      </ul>
+
+      <h4>CMD vs Linux/WSL</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Hal</th><th>CMD / PowerShell (Windows)</th><th>Linux / WSL / Mac</th></tr></thead>
+          <tbody>
+            <tr><td>Lihat isi folder</td><td><code class="inline">dir</code></td><td><code class="inline">ls</code></td></tr>
+            <tr><td>Pindah folder</td><td><code class="inline">cd nama-folder</code></td><td><code class="inline">cd nama-folder</code></td></tr>
+            <tr><td>Buat folder</td><td><code class="inline">mkdir nama</code></td><td><code class="inline">mkdir nama</code></td></tr>
+            <tr><td>Hapus file</td><td><code class="inline">del nama-file</code></td><td><code class="inline">rm nama-file</code></td></tr>
+            <tr><td>Lihat lokasi saat ini</td><td><code class="inline">cd</code> (tanpa argumen)</td><td><code class="inline">pwd</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">Kenapa beda? CMD itu warisan dari DOS (sistem operasi Windows jadul). Linux dan Mac pakai sistem berbeda yang perintahnya lebih konsisten dan <em>powerful</em>. Itulah kenapa banyak developer lebih suka Linux/WSL meski kerja di Windows.</div>
+      </div>
+
+      <h4>Command Dasar — Dengan Contoh Output</h4>
+
+      <p>Berikut command-command yang wajib kamu hafal, beserta contoh outputnya:</p>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — navigasi &amp; file</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">pwd</span>
+<span class="o">/home/budi</span>
+
+<span class="p">$</span> <span class="c">ls</span>
+<span class="o">latihan  proyek-saya  .bashrc</span>
+
+<span class="p">$</span> <span class="c">ls -la</span>
+<span class="o">total 56
+drwxr-xr-x  9 budi budi 4096 Jun 24 10:23 .
+drwxr-xr-x 20 budi budi 4096 Jun 20 08:15 ..
+-rw-r--r--  1 budi budi 3526 Jun 20 08:15 .bashrc
+drwxrwxr-x  5 budi budi 4096 Jun 24 09:51 proyek-saya
+drwxrwxr-x  3 budi budi 4096 Jun 23 15:30 latihan</span>
+
+<span class="p">$</span> <span class="c">cd proyek-saya</span>
+
+<span class="p">$</span> <span class="c">pwd</span>
+<span class="o">/home/budi/proyek-saya</span>
+
+<span class="p">$</span> <span class="c">mkdir folder-baru</span>
+
+<span class="p">$</span> <span class="c">ls</span>
+<span class="o">folder-baru  index.html  style.css</span>
+
+<span class="p">$</span> <span class="c">cd ..</span>
+
+<span class="p">$</span> <span class="c">pwd</span>
+<span class="o">/home/budi</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — referensi lengkap</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre><span class="cm"># Navigasi</span>
+pwd          <span class="cm"># lihat posisi kamu sekarang (print working directory)</span>
+ls           <span class="cm"># lihat isi folder</span>
+ls -la       <span class="cm"># lihat isi folder + file tersembunyi + detail</span>
+cd folder    <span class="cm"># masuk ke folder</span>
+cd ..        <span class="cm"># balik ke folder sebelumnya (satu level ke atas)</span>
+cd ~         <span class="cm"># pergi ke home directory</span>
+
+<span class="cm"># File &amp; Folder</span>
+mkdir nama   <span class="cm"># buat folder baru</span>
+touch file   <span class="cm"># buat file kosong (Linux/Mac)</span>
+rm file      <span class="cm"># hapus file</span>
+rm -rf nama  <span class="cm"># hapus folder beserta isinya (HATI-HATI!)</span>
+cp a b       <span class="cm"># copy file a ke b</span>
+mv a b       <span class="cm"># pindah / rename file a jadi b</span>
+cat file     <span class="cm"># tampilkan isi file</span>
+
+<span class="cm"># Lainnya</span>
+clear        <span class="cm"># bersihkan layar terminal</span>
+history      <span class="cm"># lihat riwayat command yang pernah diketik</span>
+man git      <span class="cm"># lihat manual/dokumentasi command</span></pre>
+      </div>
+
+      <div class="callout callout-danger">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body"><code class="inline">rm -rf</code> tidak ada undo-nya. File langsung hilang tanpa masuk Recycle Bin. Hati-hati banget pakai command ini.</div>
+      </div>
+
+      <!-- 1.2 -->
+      <h3 id="s1-2">1.2 WSL — Windows Subsystem for Linux</h3>
+
+      <p>WSL adalah fitur Windows yang memungkinkan kamu menjalankan Linux <em>di dalam</em> Windows tanpa perlu dual boot. Singkatnya: kamu dapat "komputer Linux mini" yang hidup di dalam Windows kamu.</p>
+
+      <p><strong>Kenapa butuh WSL?</strong></p>
+      <ul>
+        <li>Banyak tools development dirancang untuk Linux</li>
+        <li>Perintah terminal lebih konsisten dengan dokumentasi online</li>
+        <li>Lebih mudah install packages lewat <code class="inline">apt</code></li>
+        <li>Server production biasanya Linux, jadi environment lebih mirip</li>
+      </ul>
+
+      <h4>Cara Masuk ke WSL dari Windows</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">cmd / powershell</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre>wsl    <span class="cm"># langsung masuk ke WSL default</span></pre>
+      </div>
+      <p>Atau cari "Ubuntu" di Start Menu → klik → terminal WSL terbuka.</p>
+
+      <h4>Lagi di WSL atau di Windows? Cara Bedainnya</h4>
+
+      <p>Lihat <strong>prompt</strong>-nya — ini perbedaan paling gampang:</p>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bedain prompt Windows vs WSL</span>
+        </div>
+        <div class="term-body"><span class="o"><span class="i"># Di CMD / PowerShell Windows:</span></span>
+C:\Users\Budi>
+
+<span class="o"><span class="i"># Di WSL (Linux):</span></span>
+budi@DESKTOP-K3X9:~$</div>
+      </div>
+
+      <p>Atau jalankan <code class="inline">uname -a</code> — kalau WSL, ada kata "Linux" dan "microsoft" di outputnya:</p>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — cek environment</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">uname -a</span>
+<span class="o">Linux DESKTOP-K3X9P12 5.15.90.1-<span class="s">microsoft</span>-standard-WSL2 #1 SMP Fri Jan 27 02:56:23 UTC 2023 x86_64 GNU/<span class="s">Linux</span></span></div>
+      </div>
+
+      <h4>Akses File Windows dari WSL (Mounting)</h4>
+
+      <p>Ketika kamu masuk ke WSL, kamu ada di "dunia Linux". Tapi file-file Windows kamu tetap bisa diakses lewat <code class="inline">/mnt/</code>:</p>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — akses drive Windows</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">ls /mnt/</span>
+<span class="o">c  d  wsl  wslg</span>
+
+<span class="p">$</span> <span class="c">cd /mnt/c/Users/Budi/Documents</span>
+
+<span class="p">$</span> <span class="c">pwd</span>
+<span class="o">/mnt/c/Users/Budi/Documents</span>
+
+<span class="p">$</span> <span class="c">ls</span>
+<span class="o">project-lama  catatan.txt  referensi</span></div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">Untuk performa terbaik, simpan file proyek kamu <strong>di dalam WSL</strong> (di <code class="inline">/home/namauser/</code>), bukan di drive Windows. Akses file lintas sistem (WSL ↔ Windows) lebih lambat.</div>
+      </div>
+
+      <!-- 1.3 -->
+      <h3 id="s1-3">1.3 VS Code dan Terminal</h3>
+
+      <p>Terminal yang ada di dalam VS Code <strong>bukan terminal spesial</strong> — itu persis sama dengan terminal yang kamu buka terpisah. Bedanya cuma satu: semuanya ada dalam satu layar.</p>
+
+      <h4>Cara Buka Terminal di VS Code</h4>
+      <ul>
+        <li><strong>Shortcut:</strong> <code class="inline">Ctrl + `</code> (backtick, tombol di bawah Escape)</li>
+        <li><strong>Menu:</strong> View → Terminal</li>
+        <li><strong>Command Palette:</strong> <code class="inline">Ctrl+Shift+P</code> → ketik "Toggle Terminal"</li>
+      </ul>
+
+      <h4>Ganti Terminal Default di VS Code</h4>
+      <ol>
+        <li>Buka Command Palette (<code class="inline">Ctrl+Shift+P</code>)</li>
+        <li>Ketik <strong>"Select Default Profile"</strong></li>
+        <li>Pilih terminal yang diinginkan — contoh: "Ubuntu (WSL)"</li>
+      </ol>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">Kalau kamu pakai Windows, set terminal default VS Code ke WSL/Ubuntu supaya command-command Linux bisa langsung dipakai di dalam VS Code.</div>
+      </div>
+
+      <h4>Buka Folder Proyek dari Terminal</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre>code .                  <span class="cm"># buka folder saat ini di VS Code</span>
+code /path/ke/folder    <span class="cm"># buka folder spesifik</span></pre>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- BAGIAN 2                                          -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="bagian-2">
+      <div class="section-eyebrow">Bagian 2</div>
+      <h2>Git dan GitHub</h2>
+
+      <!-- 2.1 -->
+      <h3 id="s2-1">2.1 Git vs GitHub — Apa Bedanya?</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Git</th><th>GitHub</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Apa itu</strong></td><td>Software (aplikasi)</td><td>Website / layanan cloud</td></tr>
+            <tr><td><strong>Dipasang di</strong></td><td>Komputer kamu</td><td>Server GitHub (di internet)</td></tr>
+            <tr><td><strong>Fungsi</strong></td><td>Mencatat perubahan kode</td><td>Menyimpan kode di cloud + kolaborasi</td></tr>
+            <tr><td><strong>Tanpa internet</strong></td><td>Bisa dipakai</td><td>Tidak bisa diakses</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="analogy">
+        <div class="analogy-label">Analogi</div>
+        <ul>
+          <li><strong>Git</strong> = buku catatan harian yang kamu tulis sendiri di rumah</li>
+          <li><strong>GitHub</strong> = fotokopi buku catatan itu yang kamu simpan di perpustakaan umum, bisa diakses orang lain yang kamu izinkan</li>
+        </ul>
+      </div>
+
+      <!-- 2.2 -->
+      <h3 id="s2-2">2.2 Command-command Git yang Penting</h3>
+
+      <h4>Setup Awal (Sekali Saja)</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre>git config --global user.name "Nama Kamu"
+git config --global user.email "email@kamu.com"</pre>
+      </div>
+
+      <h4>Alur Kerja Dasar Git</h4>
+      <div class="flow">
+<span class="step">[Edit file]</span> → <span class="step">git add</span> → <span class="step">git commit</span> → <span class="step">git push</span>
+                   ↑              ↑               ↑
+             "pilih file      "simpan          "kirim ke
+              yang mau         snapshot"        GitHub"
+              disimpan"</div>
+
+      <h4>Workflow Lengkap — Dari Edit File Sampai Push</h4>
+      <p>Ini contoh workflow nyata, mulai dari file yang baru diedit sampai masuk ke GitHub:</p>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — git workflow</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">git status</span>
+<span class="o">On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update index)
+        <span class="e">modified:   index.html</span>
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+        <span class="e">style.css</span>
+
+no changes added to commit (use "git add" and/or "git commit -a")</span>
+
+<span class="p">$</span> <span class="c">git add .</span>
+
+<span class="p">$</span> <span class="c">git status</span>
+<span class="o">On branch main
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+        <span class="s">modified:   index.html</span>
+        <span class="s">new file:   style.css</span></span>
+
+<span class="p">$</span> <span class="c">git commit -m "Tambah halaman utama dan styling"</span>
+<span class="o">[main 3a9f2d1] Tambah halaman utama dan styling
+ 2 files changed, 87 insertions(+), 12 deletions(-)
+ create mode 100644 style.css</span>
+
+<span class="p">$</span> <span class="c">git push</span>
+<span class="o">Enumerating objects: 6, done.
+Counting objects: 100% (6/6), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (4/4), done.
+Writing objects: 100% (4/4), 1.24 KiB | 1.24 MiB/s, done.
+Total 4 (delta 1), reused 0 (delta 0), pack-reused 0
+To https://github.com/budi/proyek-saya.git
+   d29e110..3a9f2d1  main -> main</span>
+
+<span class="p">$</span> <span class="c">git log --oneline</span>
+<span class="o">3a9f2d1 (HEAD -> main, origin/main) Tambah halaman utama dan styling
+d29e110 Add login page
+7bc4509 Initial commit</span></div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">Perhatikan warna di output <code class="inline">git status</code>: <strong>merah</strong> = file belum di-add ke staging, <strong>hijau</strong> = sudah di-add dan siap di-commit.</div>
+      </div>
+
+      <h4>Referensi Command Sehari-hari</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre>git init                                    <span class="cm"># inisiasi repo baru</span>
+git status                                  <span class="cm"># lihat file apa yang berubah</span>
+git add nama-file.js                        <span class="cm"># tambah satu file ke staging</span>
+git add .                                   <span class="cm"># tambah semua file yang berubah</span>
+git commit -m "Pesan yang jelas dan singkat"<span class="cm"># simpan snapshot</span>
+git push                                    <span class="cm"># kirim ke GitHub</span>
+git pull                                    <span class="cm"># ambil perubahan terbaru dari GitHub</span>
+git log                                     <span class="cm"># lihat riwayat commit</span>
+git log --oneline                           <span class="cm"># versi ringkas</span></pre>
+      </div>
+
+      <!-- 2.3 -->
+      <h3 id="s2-3">2.3 Biar Bisa Push: Autentikasi ke GitHub</h3>
+
+      <p>Kamu tidak bisa asal push ke GitHub — GitHub perlu tahu <em>siapa</em> kamu dan apakah kamu punya <em>izin</em>. Ada dua cara utama:</p>
+
+      <h4>Cara A: HTTPS + Personal Access Token (PAT)</h4>
+      <ol>
+        <li>Buka GitHub → Settings → Developer Settings → Personal Access Tokens → <strong>Tokens (classic)</strong></li>
+        <li>Generate new token → centang scope <code class="inline">repo</code></li>
+        <li>Salin token-nya (hanya tampil sekali!)</li>
+        <li>Saat pertama push, terminal akan minta username dan password:</li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">Saat diminta "Password", jangan isi dengan password akun GitHub kamu — isi dengan <strong>token PAT</strong> yang sudah dibuat tadi.</div>
+      </div>
+
+      <p>Supaya tidak perlu input terus-menerus:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre>git config --global credential.helper store
+<span class="cm"># Setelah ini, sekali input → tersimpan otomatis</span></pre>
+      </div>
+
+      <h4>Cara B: SSH Key (Lebih Aman, Lebih Nyaman)</h4>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — setup SSH key</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">ssh-keygen -t ed25519 -C "email@kamu.com"</span>
+<span class="o">Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/budi/.ssh/id_ed25519): <span class="i">[tekan Enter]</span>
+Enter passphrase (empty for no passphrase): <span class="i">[tekan Enter]</span>
+Enter same passphrase again: <span class="i">[tekan Enter]</span>
+Your identification has been saved in /home/budi/.ssh/id_ed25519
+Your public key has been saved in /home/budi/.ssh/id_ed25519.pub</span>
+
+<span class="p">$</span> <span class="c">cat ~/.ssh/id_ed25519.pub</span>
+<span class="o">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGx... email@kamu.com</span>
+<span class="i">↑ Copy seluruh baris ini → paste ke GitHub → Settings → SSH keys</span></div>
+      </div>
+
+      <p>Setelah setup SSH, kamu bisa push tanpa input password sama sekali.</p>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">Kalau pakai HTTPS, URL repo: <code class="inline">https://github.com/user/repo.git</code>. Kalau pakai SSH, URL-nya: <code class="inline">git@github.com:user/repo.git</code>. Pastikan sesuai dengan metode autentikasi kamu.</div>
+      </div>
+
+      <!-- 2.4 -->
+      <h3 id="s2-4">2.4 Pull vs Clone vs Download Manual</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th><code class="inline">git clone</code></th><th><code class="inline">git pull</code></th><th>Download ZIP</th></tr></thead>
+          <tbody>
+            <tr><td>Sudah punya repo lokal?</td><td>Tidak</td><td>Ya</td><td>Tidak</td></tr>
+            <tr><td>Ada koneksi Git?</td><td>Ya</td><td>Ya</td><td>Tidak</td></tr>
+            <tr><td>Buat folder baru?</td><td>Ya (otomatis)</td><td>Tidak</td><td>Ya (manual extract)</td></tr>
+            <tr><td>Bisa push/pull?</td><td>Ya</td><td>Ya</td><td>Tidak</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>git clone — Untuk Pertama Kali</h4>
+      <p>Dipakai ketika kamu belum punya repo-nya sama sekali di komputer.</p>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — git clone</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">git clone https://github.com/budi/proyek-saya.git</span>
+<span class="o">Cloning into 'proyek-saya'...
+remote: Enumerating objects: 42, done.
+remote: Counting objects: 100% (42/42), done.
+remote: Compressing objects: 100% (28/28), done.
+remote: Total 42 (delta 8), reused 38 (delta 6), pack-reused 0
+Receiving objects: 100% (42/42), 48.23 KiB | 2.18 MiB/s, done.
+Resolving deltas: 100% (8/8), done.</span>
+
+<span class="p">$</span> <span class="c">ls</span>
+<span class="o">proyek-saya</span>   <span class="i">← folder baru otomatis dibuat</span>
+
+<span class="p">$</span> <span class="c">cd proyek-saya</span>
+
+<span class="p">$</span> <span class="c">ls</span>
+<span class="o">index.html  style.css  README.md  .git</span></div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">Clone langsung ke folder saat ini (tanpa bikin subfolder): <code class="inline">git clone https://github.com/user/repo.git .</code> — titik di akhir berarti "folder saat ini".</div>
+      </div>
+
+      <h4>git pull — Untuk Update</h4>
+      <p>Dipakai ketika kamu <strong>sudah punya</strong> repo-nya di lokal, tapi ada perubahan terbaru di GitHub yang belum kamu punya.</p>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — git pull</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">git pull</span>
+<span class="o">remote: Enumerating objects: 5, done.
+remote: Counting objects: 100% (5/5), done.
+remote: Compressing objects: 100% (2/2), done.
+Unpacking objects: 100% (3/3), 892 bytes | 892.00 KiB/s, done.
+From https://github.com/budi/proyek-saya
+   3a9f2d1..8bc7d0e  main -> origin/main
+Updating 3a9f2d1..8bc7d0e
+Fast-forward
+ index.html | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)</span></div>
+      </div>
+
+      <!-- 2.5 -->
+      <h3 id="s2-5">2.5 Branching — Kerja Paralel Tanpa Takut Rusak</h3>
+
+      <p>Bayangkan kamu punya dokumen Word penting. Kamu mau coba edit besar-besaran, tapi takut merusak yang asli. Kamu bikin salinannya dulu, edit salinannya, kalau oke baru gabungkan ke yang asli. Di Git, salinan itulah yang disebut <strong>branch</strong>.</p>
+
+      <div class="flow">
+main:         A --- B ---------------------- F  (hasil merge)
+                     \                      /
+fitur-login:          C --- D --- E --------</div>
+
+      <h4>Command Branching — Dengan Output</h4>
+
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — branch workflow</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">git branch</span>
+<span class="o">* main</span>    <span class="i">← tanda * = branch yang sedang aktif</span>
+
+<span class="p">$</span> <span class="c">git checkout -b fitur-login</span>
+<span class="o">Switched to a new branch 'fitur-login'</span>
+
+<span class="p">$</span> <span class="c">git branch</span>
+<span class="o">* fitur-login
+  main</span>
+
+<span class="i">  ... kerjakan fitur, commit beberapa kali ...</span>
+
+<span class="p">$</span> <span class="c">git checkout main</span>
+<span class="o">Switched to branch 'main'
+Your branch is up to date with 'origin/main'.</span>
+
+<span class="p">$</span> <span class="c">git merge fitur-login</span>
+<span class="o">Updating d29e110..f3bc908
+Fast-forward
+ login.html | 42 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)</span>
+
+<span class="p">$</span> <span class="c">git branch -d fitur-login</span>
+<span class="o">Deleted branch fitur-login (was f3bc908).</span></div>
+      </div>
+
+      <h4>Referensi Command Branching</h4>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre>git branch                    <span class="cm"># lihat semua branch</span>
+git branch nama-fitur         <span class="cm"># buat branch baru</span>
+git checkout nama-fitur       <span class="cm"># pindah ke branch lain</span>
+git checkout -b nama-fitur    <span class="cm"># buat branch baru + langsung pindah</span>
+git switch -c nama-fitur      <span class="cm"># cara modern (sama dengan di atas)</span>
+git merge nama-fitur          <span class="cm"># gabungkan branch ke branch saat ini</span>
+git branch -d nama-fitur      <span class="cm"># hapus branch</span>
+git push origin nama-fitur    <span class="cm"># push branch ke GitHub</span></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body"><strong>Pull Request (PR):</strong> Di GitHub, sebelum merge ke <code class="inline">main</code>, biasanya kamu bikin "Pull Request" — permintaan resmi untuk menggabungkan kode, lengkap dengan review dan diskusi. Ini standar di kerja tim.</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- BAGIAN 3                                          -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="bagian-3">
+      <div class="section-eyebrow">Bagian 3</div>
+      <h2>Database Setup</h2>
+
+      <div class="callout callout-green">
+        <span class="callout-icon">🎯</span>
+        <div class="callout-body">Bagian ini fokus ke <strong>instalasi dan setup</strong> aja — langsung praktik tanpa banyak teori.</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Database</th><th>Port Default</th><th>Cocok untuk</th></tr></thead>
+          <tbody>
+            <tr><td>MySQL / MariaDB</td><td><code class="inline">3306</code></td><td>Web app, startup, LAMP stack</td></tr>
+            <tr><td>PostgreSQL</td><td><code class="inline">5432</code></td><td>Query kompleks, data tipe spesial</td></tr>
+            <tr><td>SQL Server</td><td><code class="inline">1433</code></td><td>Enterprise Windows, ekosistem .NET</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- MySQL WSL -->
+      <h3 id="s3-wsl">MySQL di WSL</h3>
+
+      <h4>Install</h4>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — install MySQL di WSL</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">sudo apt update</span>
+<span class="o">Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease
+...
+Reading package lists... Done</span>
+
+<span class="p">$</span> <span class="c">sudo apt install mysql-server -y</span>
+<span class="o">Reading package lists... Done
+Building dependency tree... Done
+...
+Setting up mysql-server-8.0 (8.0.36-0ubuntu0.22.04.1) ...</span>
+
+<span class="p">$</span> <span class="c">sudo service mysql start</span>
+<span class="o"> * Starting MySQL Community Server 8.0 mysqld                        <span class="s">[ OK ]</span></span>
+
+<span class="p">$</span> <span class="c">sudo mysql_secure_installation</span>   <span class="i"># opsional, tapi disarankan</span></div>
+      </div>
+
+      <h4>Cek Status dan Masuk ke MySQL</h4>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — verifikasi MySQL</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">sudo service mysql status</span>
+<span class="o"> * MySQL Community Server 8.0.36 is running (mysqld)                <span class="s">[ OK ]</span></span>
+
+<span class="p">$</span> <span class="c">sudo mysql</span>
+<span class="o">Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 8
+Server version: 8.0.36-0ubuntu0.22.04.1 (Ubuntu)
+...
+Type 'help;' or '\h' for help. Type '\c' to clear current input.
+
+mysql></span>  <span class="i">← kalau sampai sini, MySQL jalan dengan benar</span>
+
+<span class="o">mysql></span> <span class="c">\q</span>   <span class="i">← untuk keluar</span>
+<span class="o">Bye</span></div>
+      </div>
+
+      <h4>Cek Port MySQL</h4>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">bash — cek port</span>
+        </div>
+        <div class="term-body"><span class="p">$</span> <span class="c">sudo ss -tlnp | grep mysql</span>
+<span class="o">State    Recv-Q  Send-Q  Local Address:Port  Peer Address:Port
+LISTEN   0       70          0.0.0.0:<span class="s">3306</span>       0.0.0.0:*     users:(("mysqld",...))</span>
+
+<span class="p">$</span> <span class="c">sudo mysql -e "SHOW VARIABLES LIKE 'port';"</span>
+<span class="o">+---------------+-------+
+| Variable_name | Value |
++---------------+-------+
+| port          | <span class="s">3306</span>  |
++---------------+-------+</span></div>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body"><strong>MySQL di WSL tidak auto-start.</strong> Setiap kali WSL dimatikan dan dinyalakan lagi, MySQL harus dijalankan manual:<br><code class="inline">sudo service mysql start</code><br><br>Atau tambahkan ke <code class="inline">~/.bashrc</code> supaya otomatis:<br><code class="inline">echo "sudo service mysql start" >> ~/.bashrc</code></div>
+      </div>
+
+      <!-- MySQL Windows -->
+      <h3 id="s3-win">MySQL di Windows</h3>
+
+      <h4>Install</h4>
+      <ol>
+        <li>Download MySQL Installer dari: <a href="https://dev.mysql.com/downloads/installer/" target="_blank">dev.mysql.com/downloads/installer</a></li>
+        <li>Pilih "MySQL Installer for Windows" (full atau web setup)</li>
+        <li>Jalankan installer → pilih <strong>"Developer Default"</strong> atau minimal "MySQL Server"</li>
+        <li>Ikuti wizard: set root password, biarkan port <strong>3306</strong>, finish</li>
+        <li>MySQL otomatis berjalan sebagai Windows Service</li>
+      </ol>
+
+      <h4>Cek Port dan Status di Windows</h4>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">cmd / powershell — cek MySQL Windows</span>
+        </div>
+        <div class="term-body"><span class="o">C:\Users\Budi></span> <span class="c">netstat -ano | findstr :3306</span>
+<span class="o">  TCP    0.0.0.0:<span class="s">3306</span>           0.0.0.0:0              LISTENING       1234</span>
+<span class="i">↑ kalau ada output seperti ini = MySQL nyala di port 3306</span></div>
+      </div>
+
+      <p>Cara lain cek status:</p>
+      <ul>
+        <li>Buka <code class="inline">services.msc</code> → cari "MySQL80" → Status: <strong>Running</strong></li>
+        <li>Atau buka MySQL Workbench — koneksi default sudah tampilkan host dan port</li>
+      </ul>
+
+      <h4>Masuk MySQL dari Terminal Windows</h4>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">cmd — akses MySQL</span>
+        </div>
+        <div class="term-body"><span class="o">C:\Users\Budi></span> <span class="c">mysql -u root -p</span>
+<span class="o">Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+...
+mysql></span></div>
+      </div>
+
+      <!-- PostgreSQL Windows -->
+      <h3 id="s3-pg">PostgreSQL di Windows</h3>
+
+      <h4>Install</h4>
+      <ol>
+        <li>Download dari: <a href="https://www.postgresql.org/download/windows/" target="_blank">postgresql.org/download/windows</a></li>
+        <li>Jalankan installer EDB (EnterpriseDB)</li>
+        <li>Tentukan password untuk user <code class="inline">postgres</code> — <strong>simpan baik-baik!</strong></li>
+        <li>Port default: <strong>5432</strong> — biarkan default</li>
+        <li>Stack Builder bisa di-skip</li>
+        <li>Finish → PostgreSQL otomatis jalan sebagai Windows Service</li>
+      </ol>
+
+      <h4>Cek Port dan Masuk ke PostgreSQL</h4>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <span class="term-title">cmd / powershell — verifikasi PostgreSQL</span>
+        </div>
+        <div class="term-body"><span class="o">C:\Users\Budi></span> <span class="c">netstat -ano | findstr :5432</span>
+<span class="o">  TCP    0.0.0.0:<span class="s">5432</span>           0.0.0.0:0              LISTENING       5678</span>
+
+<span class="o">C:\Users\Budi></span> <span class="c">psql -U postgres -h localhost</span>
+<span class="o">Password for user postgres: ****
+psql (16.2)
+Type "help" for help.
+
+postgres=#</span>  <span class="i">← berhasil masuk ke PostgreSQL</span>
+
+<span class="o">postgres=#</span> <span class="c">SHOW port;</span>
+<span class="o"> port
+------
+ <span class="s">5432</span>
+(1 row)</span>
+
+<span class="o">postgres=#</span> <span class="c">\q</span>   <span class="i">← untuk keluar</span></div>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">pgAdmin biasanya terinstall bersama PostgreSQL. Buka pgAdmin → server properties → port tertera di sana. Ini alternatif GUI kalau tidak mau pakai terminal.</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- BONUS                                             -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <section class="section" id="bonus">
+      <div class="section-eyebrow">Bagian Bonus</div>
+      <h2>Troubleshoot dengan AI</h2>
+
+      <p>AI seperti ChatGPT atau Claude bisa jadi "partner debug" yang powerful — tapi ada seninya supaya hasilnya maksimal.</p>
+
+      <h3>❌ Pertanyaan yang Kurang Efektif</h3>
+      <div class="callout callout-danger">
+        <span class="callout-icon">💬</span>
+        <div class="callout-body">"Error nih tolong bantu"<br><br>AI tidak tahu konteks sama sekali. Jawaban yang dikasih kemungkinan besar tidak relevan.</div>
+      </div>
+
+      <h3>✅ Pertanyaan yang Efektif</h3>
+      <div class="callout callout-green">
+        <span class="callout-icon">💬</span>
+        <div class="callout-body">
+          "Saya pakai Ubuntu 22.04 di WSL, coba install MySQL dengan <code class="inline">sudo apt install mysql-server</code> tapi muncul error ini:
+          <br><code class="inline">E: Package 'mysql-server' has no installation candidate</code>
+          <br><br>Sudah coba <code class="inline">sudo apt update</code> sebelumnya. Apa yang salah dan cara fixnya?"
+        </div>
+      </div>
+
+      <h3>Template Bertanya</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">template</span><button class="copy-btn" onclick="copyCode(this)">Salin</button></div>
+        <pre>Konteks:
+- OS: [Windows 11 / Ubuntu 22.04 / macOS]
+- Environment: [WSL / native Windows / dll.]
+- Tools: [VS Code, Git 2.x, MySQL 8.x, dll.]
+
+Yang ingin saya lakukan:
+[Jelaskan tujuan kamu dalam 1-2 kalimat]
+
+Command yang saya jalankan:
+[Paste command-nya]
+
+Error yang muncul:
+[Paste seluruh pesan error]
+
+Yang sudah saya coba:
+[List apa saja yang sudah dicoba]
+
+Pertanyaan:
+[Apa yang perlu kamu pahami / minta solusinya]</pre>
+      </div>
+
+      <h3>Tips Memvalidasi Jawaban AI</h3>
+      <ol>
+        <li><strong>Minta penjelasan, bukan cuma solusi</strong> — tanya juga "kenapa command ini bisa solve masalahnya?" Supaya kamu ngerti, bukan cuma copy-paste buta.</li>
+        <li><strong>Cross-check dengan dokumentasi resmi</strong> — kalau AI kasih solusi untuk MySQL, cek juga di docs.mysql.com</li>
+        <li><strong>Tanya dampak sampingnya</strong> — "Apakah langkah ini aman? Ada efek samping?"</li>
+        <li><strong>Iteratif</strong> — kalau satu solusi tidak berhasil, kasih tahu AI bahwa masih error, paste error barunya. Jangan mulai chat baru.</li>
+        <li><strong>Tanya "ada cara alternatif?"</strong> — kadang ada pendekatan lebih sederhana yang tidak dikasih di jawaban pertama.</li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <ul style="margin-bottom:0">
+            <li>Jangan minta AI untuk generate password atau credential asli</li>
+            <li>Jangan paste kode yang ada API key atau password di dalamnya</li>
+            <li>Untuk keputusan arsitektur besar di proyek nyata, validasi dengan senior dev / dokumentasi resmi</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Guide ini dibuat sebagai referensi awal. Dunia development terus berkembang — jangan ragu untuk eksplorasi, googling, dan tanya-tanya. <strong>Yang terpenting: coba dulu. Error itu normal dan bagian dari proses belajar.</strong></p>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // ── MOBILE SIDEBAR ────────────────────────────────────
+  const sidebar  = document.getElementById('sidebar');
+  const overlay  = document.getElementById('overlay');
+  const menuBtn  = document.getElementById('menuBtn');
+
+  function openSidebar()  { sidebar.classList.add('open');  overlay.classList.add('open'); }
+  function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('open'); }
+
+  menuBtn.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
+  overlay.addEventListener('click', closeSidebar);
+
+  // Close sidebar on nav link click (mobile)
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => { if (window.innerWidth <= 768) closeSidebar(); });
+  });
+
+  // ── SCROLLSPY ─────────────────────────────────────────
+  const allNavLinks = document.querySelectorAll('.nav-link[href^="#"]');
+  const sections    = Array.from(document.querySelectorAll('[id]'));
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        allNavLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // ── COPY TO CLIPBOARD ─────────────────────────────────
+  function copyCode(btn) {
+    const pre  = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText || pre.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Disalin!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Salin'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
